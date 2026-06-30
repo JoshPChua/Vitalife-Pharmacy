@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { Branch, Category, Product, User, Lot, Sale, SaleItem, StockTransfer, StockMovement, Toast, BranchFilter, TransferStatus } from '../types';
 import { branches as mockBranches, categories as mockCategories, products as mockProducts, users as mockUsers, lots as mockLots, sales as mockSales, stockTransfers as mockTransfers, stockMovements as mockMovements, generateId } from '../data/mockData';
 import { nowPHT } from '../types';
@@ -69,7 +69,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [isOnline, setIsOnline] = useState(true);
   const [offlineQueueCount] = useState(3);
-  const [lastSyncedAt] = useState('2026-05-23T22:45:00+08:00');
+  const [lastSyncedAt, setLastSyncedAt] = useState(() => nowPHT());
+
+  useEffect(() => {
+    if (!isOnline) return;
+    setLastSyncedAt(nowPHT());
+    const timer = window.setInterval(() => setLastSyncedAt(nowPHT()), 30000);
+    return () => window.clearInterval(timer);
+  }, [isOnline]);
 
   const getMunozBranchId = () => 'branch-munoz';
   const getPagataanBranchId = () => 'branch-pagataan';

@@ -1,14 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { useStore } from '../../store/useStore';
 import { Clock, Wifi, WifiOff, RefreshCw, User } from 'lucide-react';
-import { formatPHTShort, formatPHT } from '../../types';
+import { formatPHTShort, formatPHT, nowPHT } from '../../types';
 
 export const Topbar: React.FC = () => {
   const store = useStore();
-  const [now, setNow] = useState(() => new Date().toISOString());
+  const [now, setNow] = useState(() => nowPHT());
 
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date().toISOString()), 1000);
+    const timer = window.setInterval(() => setNow(nowPHT()), 1000);
     return () => window.clearInterval(timer);
   }, []);
 

@@ -198,5 +198,12 @@ export function formatPHTShort(isoString: string): string {
 }
 
 export function nowPHT(): string {
-  return new Date().toISOString();
+  const pht = new Date(Date.now() + 8 * 60 * 60 * 1000);
+  const yyyy = pht.getUTCFullYear();
+  const mm = String(pht.getUTCMonth() + 1).padStart(2, '0');
+  const dd = String(pht.getUTCDate()).padStart(2, '0');
+  const hh = String(pht.getUTCHours()).padStart(2, '0');
+  const min = String(pht.getUTCMinutes()).padStart(2, '0');
+  const ss = String(pht.getUTCSeconds()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}T${hh}:${min}:${ss}+08:00`;
 }
