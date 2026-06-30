@@ -13,13 +13,18 @@ export type Category = { id: string; name: string };
 export type Product = {
   id: string;
   sku: string;
+  barcode?: string;
   name: string;
+  genericName?: string;
+  brand?: string;
   categoryId: string;
   unit: string; // e.g. "BX 100s", "BTL 60s", "PC"
   unitPrice: number;
   costPrice: number;
   reorderLevel: number;
+  supplier?: string;
   description?: string;
+  isActive?: boolean;
 };
 
 export type Lot = {

@@ -28,7 +28,7 @@ export const Dashboard: React.FC = () => {
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3 mb-5">
         <StatCard label="Today's Sales" value={formatCurrency(todayTotal)} sub={`${todaySales.length} order(s)`} color="blue" icon={<ShoppingCart size={18} />} onClick={() => nav('/daily-report')} />
         <StatCard label="Bulk Orders Today" value={bulkToday} color="default" onClick={() => nav('/reports')} />
-        <StatCard label="COD Pending" value={codPending.length} sub={codPending.length > 0 ? `₱${codPending.reduce((s, c) => s + c.balance, 0).toLocaleString()} balance` : ''} color="yellow" onClick={() => nav('/reports')} />
+        <StatCard label="COD Pending" value={codPending.length} sub={codPending.length > 0 ? `${formatCurrency(codPending.reduce((s, c) => s + c.balance, 0))} balance` : ''} color="yellow" onClick={() => nav('/reports')} />
         <StatCard label="Sold Not Released" value={snrItems.length} sub="on shelf" color="red" icon={<Clock size={18} />} onClick={() => nav('/sold-not-released')} />
         <StatCard label="FEFO Pick First" value={expiringLots.filter((l) => l.branchId === munoz).length} sub="expiring lots" color="yellow" icon={<Eye size={18} />} onClick={() => nav('/fefo-monitoring')} />
       </div>
@@ -45,7 +45,7 @@ export const Dashboard: React.FC = () => {
           <div className="vl-card-header mb-3">Actionable Alerts</div>
           <div className="space-y-2 text-[13px]">
             {snrItems.length > 0 && <div className="flex items-center gap-2 p-2 bg-danger-50 rounded cursor-pointer hover:bg-danger-100" onClick={() => nav('/sold-not-released')}><Clock size={14} className="text-danger-500" /> <strong>{snrItems.length}</strong> items sold but not yet released from shelf</div>}
-            {codPending.length > 0 && <div className="flex items-center gap-2 p-2 bg-warning-50 rounded cursor-pointer hover:bg-warning-100" onClick={() => nav('/reports')}><ShoppingCart size={14} className="text-warning-500" /> <strong>{codPending.length}</strong> COD orders awaiting payment (₱{codPending.reduce((s, c) => s + c.balance, 0).toLocaleString()})</div>}
+            {codPending.length > 0 && <div className="flex items-center gap-2 p-2 bg-warning-50 rounded cursor-pointer hover:bg-warning-100" onClick={() => nav('/reports')}><ShoppingCart size={14} className="text-warning-500" /> <strong>{codPending.length}</strong> COD orders awaiting payment ({formatCurrency(codPending.reduce((s, c) => s + c.balance, 0))})</div>}
             {pendingTransfers.length > 0 && <div className="flex items-center gap-2 p-2 bg-primary-50 rounded cursor-pointer hover:bg-primary-100" onClick={() => nav('/transfers')}><ArrowLeftRight size={14} className="text-primary-500" /> <strong>{pendingTransfers.length}</strong> transfers pending from Pagataan</div>}
             {lowStock.length > 0 && <div className="flex items-center gap-2 p-2 bg-danger-50 rounded cursor-pointer hover:bg-danger-100" onClick={() => nav('/inventory')}><AlertTriangle size={14} className="text-danger-500" /> <strong>{lowStock.length}</strong> lots below reorder level at Muñoz</div>}
             {snrItems.length === 0 && codPending.length === 0 && pendingTransfers.length === 0 && lowStock.length === 0 && <div className="text-slate-400 py-4 text-center">No alerts — all clear ✓</div>}

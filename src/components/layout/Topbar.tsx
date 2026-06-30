@@ -1,19 +1,32 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useStore } from '../../store/useStore';
-import { Wifi, WifiOff, RefreshCw, User } from 'lucide-react';
-import { formatPHTShort } from '../../types';
+import { Clock, Wifi, WifiOff, RefreshCw, User } from 'lucide-react';
+import { formatPHTShort, formatPHT } from '../../types';
 
 export const Topbar: React.FC = () => {
   const store = useStore();
+  const [now, setNow] = useState(() => new Date().toISOString());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date().toISOString()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
   return (
-    <header className="h-[48px] bg-topbar border-b border-slate-200 flex items-center justify-between px-4 shrink-0 no-print">
+    <header className="h-[44px] bg-topbar border-b border-slate-200 flex items-center justify-between px-3 shrink-0 no-print">
       <div className="flex items-center gap-3">
         <select className="vl-input !w-auto !py-1 !text-[12px]" value={store.selectedBranchId} onChange={(e) => store.setSelectedBranch(e.target.value)}>
           <option value="all">All Locations</option>
           {store.branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
         </select>
+        <span className="inline-flex items-center gap-1 rounded border border-primary-200 bg-primary-50 px-2 py-1 text-[11px] font-semibold text-primary-700">
+          Demo Mode
+        </span>
       </div>
-      <div className="flex items-center gap-4 text-[12px]">
+      <div className="flex items-center gap-3 text-[12px]">
+        <span className="text-slate-600 flex items-center gap-1 whitespace-nowrap">
+          <Clock size={12} /> {formatPHT(now)}
+        </span>
         <button className={`flex items-center gap-1.5 px-2 py-1 rounded transition-colors ${store.isOnline ? 'text-success-600 hover:bg-success-50' : 'text-danger-600 hover:bg-danger-50'}`} onClick={store.toggleOnline}>
           {store.isOnline ? <Wifi size={13} /> : <WifiOff size={13} />}
           <span>{store.isOnline ? 'Online' : 'Offline'}</span>

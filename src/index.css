@@ -91,7 +91,7 @@ body {
 .vl-table thead th {
   background: var(--color-slate-50);
   border-bottom: 2px solid var(--color-slate-200);
-  padding: 8px 12px;
+  padding: 7px 10px;
   text-align: left;
   font-weight: 600;
   color: var(--color-slate-600);
@@ -104,7 +104,7 @@ body {
   z-index: 1;
 }
 .vl-table tbody td {
-  padding: 8px 12px;
+  padding: 7px 10px;
   border-bottom: 1px solid var(--color-slate-100);
   color: var(--color-slate-700);
 }
@@ -137,7 +137,7 @@ body {
   background: var(--color-card);
   border: 1px solid var(--color-slate-200);
   border-radius: 8px;
-  padding: 16px 20px;
+  padding: 12px 14px;
 }
 .vl-card-header {
   font-size: 12px;
@@ -148,7 +148,7 @@ body {
   margin-bottom: 4px;
 }
 .vl-card-value {
-  font-size: 28px;
+  font-size: 24px;
   font-weight: 700;
   color: var(--color-slate-800);
   line-height: 1.2;
@@ -156,7 +156,7 @@ body {
 .vl-card-sub {
   font-size: 12px;
   color: var(--color-slate-400);
-  margin-top: 4px;
+  margin-top: 2px;
 }
 
 /* Button styles */
@@ -164,7 +164,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 14px;
+  padding: 6px 12px;
   border: 1px solid transparent;
   border-radius: 6px;
   font-size: 13px;
@@ -231,7 +231,7 @@ body {
 /* Input styles */
 .vl-input {
   width: 100%;
-  padding: 7px 10px;
+  padding: 6px 9px;
   border: 1px solid var(--color-slate-300);
   border-radius: 6px;
   font-size: 13px;
@@ -268,7 +268,7 @@ select.vl-input {
   background: #fff;
   border-radius: 10px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
-  max-height: 85vh;
+  max-height: 90vh;
   overflow-y: auto;
   max-width: 90vw;
 }

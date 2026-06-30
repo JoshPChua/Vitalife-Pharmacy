@@ -142,7 +142,7 @@ export const NewOrder: React.FC = () => {
             </div>
             {filteredProds.length > 0 && !selProduct && (
               <div className="border border-slate-200 rounded-md max-h-[160px] overflow-y-auto mb-2">
-                {filteredProds.map((p) => <div key={p.id} className="px-3 py-1.5 text-[12px] cursor-pointer hover:bg-primary-50 flex justify-between" onClick={() => { setSelProduct(p.id); setProdSearch(p.name); const fl = store.getFEFOLots(p.id, munoz); if (fl.length > 0) setSelLotId(fl[0].id); }}><span className="font-medium">{p.name}</span><span className="text-slate-400 font-mono">{p.sku} · ₱{p.unitPrice}</span></div>)}
+                {filteredProds.map((p) => <div key={p.id} className="px-3 py-1.5 text-[12px] cursor-pointer hover:bg-primary-50 flex justify-between" onClick={() => { setSelProduct(p.id); setProdSearch(p.name); const fl = store.getFEFOLots(p.id, munoz); if (fl.length > 0) setSelLotId(fl[0].id); }}><span className="font-medium">{p.name}</span><span className="text-slate-400 font-mono">{p.sku} - PHP {p.unitPrice}</span></div>)}
               </div>
             )}
             {selProduct && fefoLots.length > 0 && (

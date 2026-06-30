@@ -47,9 +47,9 @@ export const Sidebar: React.FC = () => {
       <div className="px-3 py-3 border-t border-slate-700">
         <div className={`flex items-center gap-2 text-[11px] ${isOnline ? 'text-success-400' : 'text-danger-400'}`}>
           {isOnline ? <Wifi size={12} /> : <WifiOff size={12} />}
-          <span>{isOnline ? 'Online — Synced' : 'Offline Mode'}</span>
+          <span>{isOnline ? 'Online - Synced' : 'Offline Mode'}</span>
         </div>
-        <div className="text-[10px] text-slate-500 mt-1">Muñoz - Main Branch</div>
+        <div className="text-[10px] text-slate-500 mt-1">Munoz - Main Branch</div>
       </div>
     </aside>
   );

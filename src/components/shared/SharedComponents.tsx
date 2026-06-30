@@ -8,7 +8,7 @@ interface EmptyStateProps {
 }
 
 export const EmptyState: React.FC<EmptyStateProps> = ({ icon, title, description, action }) => (
-  <div className="flex flex-col items-center justify-center py-16 text-center">
+  <div className="flex flex-col items-center justify-center py-10 text-center">
     <div className="text-slate-300 mb-3">{icon}</div>
     <h3 className="text-[15px] font-semibold text-slate-600 mb-1">{title}</h3>
     {description && <p className="text-[13px] text-slate-400 mb-4 max-w-sm">{description}</p>}
@@ -23,7 +23,7 @@ interface PageHeaderProps {
 }
 
 export const PageHeader: React.FC<PageHeaderProps> = ({ title, subtitle, actions }) => (
-  <div className="flex items-center justify-between mb-5">
+  <div className="flex items-center justify-between mb-3">
     <div>
       <h1 className="text-xl font-bold text-slate-800">{title}</h1>
       {subtitle && <p className="text-[13px] text-slate-500 mt-0.5">{subtitle}</p>}
@@ -73,7 +73,7 @@ export const StatCard: React.FC<StatCardProps> = ({
 );
 
 export const formatCurrency = (amount: number): string => {
-  return '₱' + amount.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return 'PHP ' + amount.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 };
 
 export const formatNumber = (n: number): string => {

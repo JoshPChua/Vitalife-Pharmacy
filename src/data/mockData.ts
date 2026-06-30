@@ -62,6 +62,10 @@ export const products: Product[] = [
   { id: 'prod-23', sku: 'MSK-023', name: 'Surgical Face Mask',        categoryId: 'cat-8', unit: 'BX 50s',   unitPrice: 180,  costPrice: 95,   reorderLevel: 50 },
   { id: 'prod-24', sku: 'BND-024', name: 'Elastic Bandage 4in',       categoryId: 'cat-8', unit: 'PC',       unitPrice: 85,   costPrice: 40,   reorderLevel: 30 },
   { id: 'prod-25', sku: 'GLV-025', name: 'Latex Gloves (M)',          categoryId: 'cat-8', unit: 'BX 100s',  unitPrice: 320,  costPrice: 195,  reorderLevel: 30 },
+  { id: 'prod-26', sku: 'CLO-150', barcode: '4800002363271', name: 'CLODINE CLONIDINE 150mcg TABLET 100s', categoryId: 'cat-4', unit: 'BX 100s', unitPrice: 318, costPrice: 238, reorderLevel: 20, genericName: 'Clonidine', brand: 'Clodine', supplier: 'D&C Drugstore' },
+  { id: 'prod-27', sku: 'CLO-075', barcode: '4800002363272', name: 'CLODINE CLONIDINE 75mcg TABLET 100s', categoryId: 'cat-4', unit: 'BX 100s', unitPrice: 308, costPrice: 228, reorderLevel: 20, genericName: 'Clonidine', brand: 'Clodine', supplier: 'D&C Drugstore' },
+  { id: 'prod-28', sku: 'MYD-250', barcode: '4800002363273', name: 'MYDOPA METHYLDOPA 250mg TABLET 100s', categoryId: 'cat-4', unit: 'BX 100s', unitPrice: 260, costPrice: 190, reorderLevel: 20, genericName: 'Methyldopa', brand: 'Mydopa', supplier: 'D&C Drugstore' },
+  { id: 'prod-29', sku: 'CAL-010', barcode: '4800002363274', name: 'CALCIGARD-10 NIFEDIPINE 10mg CAPSULE 100s', categoryId: 'cat-4', unit: 'BX 100s', unitPrice: 192, costPrice: 140, reorderLevel: 20, genericName: 'Nifedipine', brand: 'Calcigard-10', supplier: 'D&C Drugstore' },
 ];
 
 // Lots: Munoz has sales stock, Pagataan has warehouse stock
@@ -115,6 +119,10 @@ export const lots: Lot[] = [
   { id: 'lot-81', productId: 'prod-17', branchId: 'branch-munoz', lotNumber: 'LOT-2026-015', expiryDate: '2027-04-09', onHand: 48, reserved: 0,  damaged: 0, inTransit: 0, shelfLocation: 'M-C2-02' },
   { id: 'lot-83', productId: 'prod-24', branchId: 'branch-munoz', lotNumber: 'LOT-2026-017', expiryDate: '2027-09-12', onHand: 18, reserved: 0,  damaged: 0, inTransit: 0, shelfLocation: 'M-D2-03' },
   { id: 'lot-84', productId: 'prod-8',  branchId: 'branch-munoz', lotNumber: 'LOT-2026-018', expiryDate: '2027-10-20', onHand: 14, reserved: 0,  damaged: 0, inTransit: 0, shelfLocation: 'M-B1-02' },
+  { id: 'lot-86', productId: 'prod-26', branchId: 'branch-munoz', lotNumber: 'DB 54H23',      expiryDate: '2028-08-31', onHand: 72, reserved: 30, damaged: 0, inTransit: 0, shelfLocation: 'M-B3-01' },
+  { id: 'lot-87', productId: 'prod-27', branchId: 'branch-munoz', lotNumber: 'DB 5D166',      expiryDate: '2028-04-30', onHand: 64, reserved: 20, damaged: 0, inTransit: 0, shelfLocation: 'M-B3-02' },
+  { id: 'lot-88', productId: 'prod-28', branchId: 'branch-munoz', lotNumber: 'SKAN MH25012',  expiryDate: '2028-06-30', onHand: 80, reserved: 25, damaged: 0, inTransit: 0, shelfLocation: 'M-B3-03' },
+  { id: 'lot-89', productId: 'prod-29', branchId: 'branch-munoz', lotNumber: 'SHAN 01241168', expiryDate: '2027-09-30', onHand: 40, reserved: 10, damaged: 0, inTransit: 0, shelfLocation: 'M-B3-04' },
 
   // ---- PAGATAAN (Warehouse) ----
   { id: 'lot-3',  productId: 'prod-1',  branchId: 'branch-pagataan', lotNumber: 'LOT-2025-003', expiryDate: '2027-03-20', onHand: 150, reserved: 0,  damaged: 0, inTransit: 0, shelfLocation: 'W-A1-01' },
@@ -186,6 +194,13 @@ export const sales: Sale[] = [
     items: [mkItem('si-26','prod-21','lot-55','LOT-2025-055','2026-07-10',2,2800,'reserved',1,'M-D1-03')]},
   { id: 'sale-12', saleNumber: 'SL-2026-0012', branchId: 'branch-munoz', dateTime: todayTime(14,0), status: 'confirmed', orderType: 'cod', paymentMethod: 'cod', paymentStatus: 'unpaid', deliveryStatus: 'for_delivery', totalAmount: 1840, discount: 0, subtotal: 1840, amountPaid: 0, change: 0, balance: 1840, isCOD: true, createdBy: 'user-4', customerName: 'Dr. Reyes Clinic', customerAddress: 'Science City of Muñoz',
     items: [mkItem('si-27','prod-11','lot-30','LOT-2025-030','2027-09-25',4,220,'reserved',1,'M-B2-02'), mkItem('si-28','prod-19','lot-49','LOT-2025-049','2028-01-18',6,160,'reserved',1,'M-D1-01')]},
+  { id: 'sale-13', saleNumber: 'SL-2026-236327', branchId: 'branch-munoz', dateTime: todayTime(15,30), status: 'confirmed', orderType: 'bulk_order', paymentMethod: 'online_banking', paymentStatus: 'partial', deliveryStatus: 'for_pickup', totalAmount: 24120, discount: 0, subtotal: 24120, amountPaid: 12000, change: 0, balance: 12120, isCOD: false, referenceNumber: 'BPI-236327', createdBy: 'user-3', customerName: 'D&C Drugstore and General Merchandise', preparedBy: 'John Reyes', checkedBy: 'Anna Lim',
+    items: [
+      mkItem('si-29','prod-26','lot-86','DB 54H23','2028-08-31',30,318,'reserved',1,'M-B3-01'),
+      mkItem('si-30','prod-27','lot-87','DB 5D166','2028-04-30',20,308,'reserved',1,'M-B3-02'),
+      mkItem('si-31','prod-28','lot-88','SKAN MH25012','2028-06-30',25,260,'reserved',1,'M-B3-03'),
+      mkItem('si-32','prod-29','lot-89','SHAN 01241168','2027-09-30',10,192,'reserved',1,'M-B3-04'),
+    ]},
 ];
 
 export const stockTransfers: StockTransfer[] = [
@@ -233,4 +248,9 @@ export const stockMovements: StockMovement[] = [
   { id: 'mov-16', type: 'purchase_received', productId: 'prod-7',  lotId: 'lot-70', branchId: 'branch-pagataan', quantity: 250,  dateTime: '2026-05-15T10:00:00+08:00', createdBy: 'user-2', notes: 'Vitamin C warehouse restock' },
   { id: 'mov-17', type: 'sale_reserved',     productId: 'prod-11', lotId: 'lot-30', branchId: 'branch-munoz',    quantity: 5,    dateTime: '2026-05-16T13:00:00+08:00', createdBy: 'user-3', referenceId: 'sale-7', referenceNumber: 'SL-2026-0007', notes: 'COD order reserved' },
   { id: 'mov-18', type: 'sale_reserved',     productId: 'prod-12', lotId: 'lot-33', branchId: 'branch-munoz',    quantity: 3,    dateTime: '2026-05-16T13:00:00+08:00', createdBy: 'user-3', referenceId: 'sale-7', referenceNumber: 'SL-2026-0007', notes: 'COD order reserved' },
+  { id: 'mov-19', type: 'sale_reserved',     productId: 'prod-26', lotId: 'lot-86', branchId: 'branch-munoz',    quantity: 30,   dateTime: todayTime(15,30), createdBy: 'user-3', referenceId: 'sale-13', referenceNumber: 'SL-2026-236327', notes: 'Sample receipt bulk order reserved - FEFO' },
+  { id: 'mov-20', type: 'sale_reserved',     productId: 'prod-27', lotId: 'lot-87', branchId: 'branch-munoz',    quantity: 20,   dateTime: todayTime(15,30), createdBy: 'user-3', referenceId: 'sale-13', referenceNumber: 'SL-2026-236327', notes: 'Sample receipt bulk order reserved - FEFO' },
+  { id: 'mov-21', type: 'sale_reserved',     productId: 'prod-28', lotId: 'lot-88', branchId: 'branch-munoz',    quantity: 25,   dateTime: todayTime(15,30), createdBy: 'user-3', referenceId: 'sale-13', referenceNumber: 'SL-2026-236327', notes: 'Sample receipt bulk order reserved - FEFO' },
+  { id: 'mov-22', type: 'sale_reserved',     productId: 'prod-29', lotId: 'lot-89', branchId: 'branch-munoz',    quantity: 10,   dateTime: todayTime(15,30), createdBy: 'user-3', referenceId: 'sale-13', referenceNumber: 'SL-2026-236327', notes: 'Sample receipt bulk order reserved - FEFO' },
 ];
+

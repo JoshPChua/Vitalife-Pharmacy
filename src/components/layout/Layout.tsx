@@ -22,7 +22,7 @@ export const Layout: React.FC = () => {
       </div>
       <div className="ml-[220px] flex flex-col min-h-screen">
         <Topbar />
-        <main className="flex-1 p-4 overflow-auto bg-body">
+        <main className="flex-1 p-3 overflow-auto bg-body">
           <Outlet />
         </main>
       </div>

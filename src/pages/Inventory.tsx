@@ -19,6 +19,7 @@ export const Inventory: React.FC = () => {
   const [adjAmt, setAdjAmt] = useState(0);
   const [adjReason, setAdjReason] = useState('Physical count correction');
   const [showReceive, setShowReceive] = useState(false);
+  const [receiveMode, setReceiveMode] = useState<'existing' | 'new'>('existing');
   const [rcvProduct, setRcvProduct] = useState('');
   const [rcvBranch, setRcvBranch] = useState(store.getPagataanBranchId());
   const [rcvLot, setRcvLot] = useState('');
@@ -26,6 +27,20 @@ export const Inventory: React.FC = () => {
   const [rcvQty, setRcvQty] = useState(0);
   const [rcvShelf, setRcvShelf] = useState('');
   const [rcvSupplier, setRcvSupplier] = useState('');
+  const [rcvInvoice, setRcvInvoice] = useState('');
+  const [rcvReceivedBy, setRcvReceivedBy] = useState(store.currentUser.name);
+  const [rcvNotes, setRcvNotes] = useState('');
+  const [newSku, setNewSku] = useState('');
+  const [newBarcode, setNewBarcode] = useState('');
+  const [newName, setNewName] = useState('');
+  const [newGeneric, setNewGeneric] = useState('');
+  const [newBrand, setNewBrand] = useState('');
+  const [newCategory, setNewCategory] = useState(store.categories[0]?.id || '');
+  const [newUnit, setNewUnit] = useState('BX 100s');
+  const [newCost, setNewCost] = useState(0);
+  const [newPrice, setNewPrice] = useState(0);
+  const [newReorder, setNewReorder] = useState(10);
+  const [newDescription, setNewDescription] = useState('');
   const now = new Date();
   const PER = 25;
 
@@ -66,11 +81,47 @@ export const Inventory: React.FC = () => {
   const doAdjust = () => {
     if (adjLot && adjAmt !== 0) { store.adjustStock(adjLot.id, adjAmt, adjReason); setAdjLot(null); setAdjAmt(0); }
   };
+  const resetReceiveForm = () => {
+    setShowReceive(false); setReceiveMode('existing'); setRcvProduct(''); setRcvLot(''); setRcvExpiry(''); setRcvQty(0); setRcvShelf(''); setRcvSupplier('');
+    setRcvInvoice(''); setRcvReceivedBy(store.currentUser.name); setRcvNotes('');
+    setNewSku(''); setNewBarcode(''); setNewName(''); setNewGeneric(''); setNewBrand(''); setNewCategory(store.categories[0]?.id || '');
+    setNewUnit('BX 100s'); setNewCost(0); setNewPrice(0); setNewReorder(10); setNewDescription('');
+  };
   const doReceive = () => {
-    if (rcvProduct && rcvLot && rcvExpiry && rcvQty > 0) {
+    if (!rcvLot || !rcvExpiry || rcvQty <= 0) { store.addToast('Fill lot number, expiry, and quantity', 'error'); return; }
+    if (receiveMode === 'existing') {
+      if (!rcvProduct) { store.addToast('Select an existing product', 'error'); return; }
       store.receiveStock(rcvProduct, rcvBranch, rcvLot, rcvExpiry, rcvQty, rcvShelf, rcvSupplier || undefined);
-      setShowReceive(false); setRcvProduct(''); setRcvLot(''); setRcvExpiry(''); setRcvQty(0); setRcvShelf(''); setRcvSupplier('');
-    } else { store.addToast('Fill all required fields', 'error'); }
+      resetReceiveForm();
+      return;
+    }
+    if (!newSku || !newName || !newCategory || !newUnit || newPrice <= 0) { store.addToast('Complete the required product details', 'error'); return; }
+    store.createProductWithStock({
+      sku: newSku,
+      barcode: newBarcode || undefined,
+      name: newName,
+      genericName: newGeneric || undefined,
+      brand: newBrand || undefined,
+      categoryId: newCategory,
+      unit: newUnit,
+      unitPrice: newPrice,
+      costPrice: newCost,
+      reorderLevel: newReorder,
+      supplier: rcvSupplier || undefined,
+      description: newDescription || undefined,
+      isActive: true,
+    }, {
+      branchId: rcvBranch,
+      lotNumber: rcvLot,
+      expiryDate: rcvExpiry,
+      quantity: rcvQty,
+      shelfLocation: rcvShelf,
+      supplier: rcvSupplier || undefined,
+      invoiceNumber: rcvInvoice || undefined,
+      receivedBy: rcvReceivedBy || undefined,
+      notes: rcvNotes || undefined,
+    });
+    resetReceiveForm();
   };
 
   return (
@@ -131,24 +182,56 @@ export const Inventory: React.FC = () => {
           <button className="btn btn-primary w-full" disabled={adjAmt === 0} onClick={doAdjust}>Confirm Adjustment</button>
         </div>
       </Modal>}
-      {showReceive && <Modal isOpen={showReceive} title="Receive New Stock" onClose={() => setShowReceive(false)} width="500px">
+      {showReceive && <Modal isOpen={showReceive} title="Add Product / Receive Stock" onClose={resetReceiveForm} width="760px">
         <div className="space-y-3 text-[13px]">
-          <div><label className="text-[11px] font-medium text-slate-500">Product *</label>
-            <select className="vl-input" value={rcvProduct} onChange={(e) => setRcvProduct(e.target.value)}><option value="">Select product...</option>{store.products.map((p) => <option key={p.id} value={p.id}>{p.sku} — {p.name} ({p.unit})</option>)}</select></div>
-          <div><label className="text-[11px] font-medium text-slate-500">Receiving Branch *</label>
-            <select className="vl-input" value={rcvBranch} onChange={(e) => setRcvBranch(e.target.value)}>{store.branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></div>
-          <div className="grid grid-cols-2 gap-2">
-            <div><label className="text-[11px] font-medium text-slate-500">Lot Number *</label><input className="vl-input" value={rcvLot} onChange={(e) => setRcvLot(e.target.value)} placeholder="e.g. LOT-2026-100" /></div>
-            <div><label className="text-[11px] font-medium text-slate-500">Expiry Date *</label><input type="date" className="vl-input" value={rcvExpiry} onChange={(e) => setRcvExpiry(e.target.value)} /></div>
+          <div className="flex gap-2 rounded-md bg-slate-100 p-1">
+            <button className={`btn btn-sm flex-1 ${receiveMode === 'existing' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => setReceiveMode('existing')}>Existing Product</button>
+            <button className={`btn btn-sm flex-1 ${receiveMode === 'new' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => setReceiveMode('new')}>New Product + Initial Stock</button>
           </div>
-          <div className="grid grid-cols-2 gap-2">
-            <div><label className="text-[11px] font-medium text-slate-500">Quantity *</label><input type="number" className="vl-input" value={rcvQty || ''} onChange={(e) => setRcvQty(parseInt(e.target.value) || 0)} min={1} /></div>
-            <div><label className="text-[11px] font-medium text-slate-500">Shelf Location</label><input className="vl-input" value={rcvShelf} onChange={(e) => setRcvShelf(e.target.value)} placeholder="e.g. W-A1-05" /></div>
+
+          {receiveMode === 'existing' ? (
+            <div><label className="text-[11px] font-medium text-slate-500">Product *</label>
+              <select className="vl-input" value={rcvProduct} onChange={(e) => setRcvProduct(e.target.value)}><option value="">Select product...</option>{store.products.map((p) => <option key={p.id} value={p.id}>{p.sku} - {p.name} ({p.unit})</option>)}</select></div>
+          ) : (
+            <div className="rounded-md border border-slate-200 p-3">
+              <div className="vl-card-header mb-2">Product Master Details</div>
+              <div className="grid grid-cols-2 gap-2">
+                <div><label className="text-[11px] font-medium text-slate-500">SKU *</label><input className="vl-input" value={newSku} onChange={(e) => setNewSku(e.target.value.toUpperCase())} placeholder="e.g. CLN-150" /></div>
+                <div><label className="text-[11px] font-medium text-slate-500">Barcode</label><input className="vl-input" value={newBarcode} onChange={(e) => setNewBarcode(e.target.value)} placeholder="Scan or type barcode" /></div>
+                <div className="col-span-2"><label className="text-[11px] font-medium text-slate-500">Item Name *</label><input className="vl-input" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Product name as printed on receipt" /></div>
+                <div><label className="text-[11px] font-medium text-slate-500">Generic Name</label><input className="vl-input" value={newGeneric} onChange={(e) => setNewGeneric(e.target.value)} placeholder="e.g. Clonidine" /></div>
+                <div><label className="text-[11px] font-medium text-slate-500">Brand</label><input className="vl-input" value={newBrand} onChange={(e) => setNewBrand(e.target.value)} placeholder="e.g. Clodine" /></div>
+                <div><label className="text-[11px] font-medium text-slate-500">Category *</label><select className="vl-input" value={newCategory} onChange={(e) => setNewCategory(e.target.value)}>{store.categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
+                <div><label className="text-[11px] font-medium text-slate-500">Unit / Packaging *</label><input className="vl-input" value={newUnit} onChange={(e) => setNewUnit(e.target.value)} placeholder="BX 100s, PC, BTL 60s" /></div>
+                <div><label className="text-[11px] font-medium text-slate-500">Cost Price</label><input type="number" className="vl-input" value={newCost || ''} onChange={(e) => setNewCost(parseFloat(e.target.value) || 0)} /></div>
+                <div><label className="text-[11px] font-medium text-slate-500">Selling Price *</label><input type="number" className="vl-input" value={newPrice || ''} onChange={(e) => setNewPrice(parseFloat(e.target.value) || 0)} /></div>
+                <div><label className="text-[11px] font-medium text-slate-500">Reorder Level</label><input type="number" className="vl-input" value={newReorder || ''} onChange={(e) => setNewReorder(parseInt(e.target.value) || 0)} /></div>
+                <div><label className="text-[11px] font-medium text-slate-500">Active Status</label><input className="vl-input" value="Active" disabled /></div>
+                <div className="col-span-2"><label className="text-[11px] font-medium text-slate-500">Description / Notes</label><input className="vl-input" value={newDescription} onChange={(e) => setNewDescription(e.target.value)} placeholder="Optional product notes" /></div>
+              </div>
+            </div>
+          )}
+
+          <div className="rounded-md border border-slate-200 p-3">
+            <div className="vl-card-header mb-2">Lot / Receiving Details</div>
+            <div className="grid grid-cols-2 gap-2">
+              <div><label className="text-[11px] font-medium text-slate-500">Receiving Branch *</label>
+                <select className="vl-input" value={rcvBranch} onChange={(e) => setRcvBranch(e.target.value)}>{store.branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></div>
+              <div><label className="text-[11px] font-medium text-slate-500">Supplier / Source</label><input className="vl-input" value={rcvSupplier} onChange={(e) => setRcvSupplier(e.target.value)} placeholder="e.g. PharmaCorp Manila" /></div>
+              <div><label className="text-[11px] font-medium text-slate-500">Lot Number *</label><input className="vl-input" value={rcvLot} onChange={(e) => setRcvLot(e.target.value.toUpperCase())} placeholder="e.g. DB 54H23" /></div>
+              <div><label className="text-[11px] font-medium text-slate-500">Expiry Date *</label><input type="date" className="vl-input" value={rcvExpiry} onChange={(e) => setRcvExpiry(e.target.value)} /></div>
+              <div><label className="text-[11px] font-medium text-slate-500">Quantity Received *</label><input type="number" className="vl-input" value={rcvQty || ''} onChange={(e) => setRcvQty(parseInt(e.target.value) || 0)} min={1} /></div>
+              <div><label className="text-[11px] font-medium text-slate-500">Shelf / Bin Location</label><input className="vl-input" value={rcvShelf} onChange={(e) => setRcvShelf(e.target.value.toUpperCase())} placeholder="e.g. W-A1-05" /></div>
+              <div><label className="text-[11px] font-medium text-slate-500">Supplier Invoice #</label><input className="vl-input" value={rcvInvoice} onChange={(e) => setRcvInvoice(e.target.value)} placeholder="Invoice / DR number" /></div>
+              <div><label className="text-[11px] font-medium text-slate-500">Received By</label><input className="vl-input" value={rcvReceivedBy} onChange={(e) => setRcvReceivedBy(e.target.value)} /></div>
+              <div className="col-span-2"><label className="text-[11px] font-medium text-slate-500">Receiving Notes</label><input className="vl-input" value={rcvNotes} onChange={(e) => setRcvNotes(e.target.value)} placeholder="Optional notes for audit trail" /></div>
+            </div>
           </div>
-          <div><label className="text-[11px] font-medium text-slate-500">Supplier / Source</label><input className="vl-input" value={rcvSupplier} onChange={(e) => setRcvSupplier(e.target.value)} placeholder="e.g. PharmaCorp Manila" /></div>
-          <button className="btn btn-primary w-full" onClick={doReceive}>Receive Stock</button>
+
+          <button className="btn btn-primary w-full" onClick={doReceive}>{receiveMode === 'existing' ? 'Receive Stock for Existing Product' : 'Create Product and Receive Stock'}</button>
         </div>
       </Modal>}
     </div>
   );
 };
+

@@ -31,6 +31,10 @@ interface StoreContextType {
   updateTransferStatus: (transferId: string, status: TransferStatus) => void;
   adjustStock: (lotId: string, adjustment: number, reason: string) => void;
   receiveStock: (productId: string, branchId: string, lotNumber: string, expiryDate: string, quantity: number, shelfLocation: string, supplier?: string) => void;
+  createProductWithStock: (
+    product: Omit<Product, 'id'>,
+    stock: { branchId: string; lotNumber: string; expiryDate: string; quantity: number; shelfLocation: string; supplier?: string; invoiceNumber?: string; receivedBy?: string; notes?: string }
+  ) => Product;
   getProductById: (id: string) => Product | undefined;
   getLotsByProduct: (productId: string, branchId?: string) => Lot[];
   getCategoryById: (id: string) => Category | undefined;
@@ -54,7 +58,7 @@ let transferCounter = 100;
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [branches] = useState<Branch[]>(mockBranches);
   const [categories] = useState<Category[]>(mockCategories);
-  const [products] = useState<Product[]>(mockProducts);
+  const [products, setProducts] = useState<Product[]>(mockProducts);
   const [users] = useState<User[]>(mockUsers);
   const [lots, setLots] = useState<Lot[]>(mockLots);
   const [sales, setSales] = useState<Sale[]>(mockSales);
@@ -178,6 +182,49 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     addToast(`Received ${quantity} units — Lot ${lotNumber}`, 'success');
   };
 
+  const createProductWithStock = (
+    productData: Omit<Product, 'id'>,
+    stock: { branchId: string; lotNumber: string; expiryDate: string; quantity: number; shelfLocation: string; supplier?: string; invoiceNumber?: string; receivedBy?: string; notes?: string }
+  ): Product => {
+    const productId = generateId();
+    const newProduct: Product = { ...productData, id: productId, isActive: productData.isActive ?? true };
+    const lotId = generateId();
+    const newLot: Lot = {
+      id: lotId,
+      productId,
+      lotNumber: stock.lotNumber,
+      expiryDate: stock.expiryDate,
+      branchId: stock.branchId,
+      onHand: stock.quantity,
+      reserved: 0,
+      damaged: 0,
+      inTransit: 0,
+      shelfLocation: stock.shelfLocation,
+    };
+    const movementNotes = [
+      stock.supplier ? `Supplier: ${stock.supplier}` : '',
+      stock.invoiceNumber ? `Invoice: ${stock.invoiceNumber}` : '',
+      stock.receivedBy ? `Received by: ${stock.receivedBy}` : '',
+      stock.notes || '',
+    ].filter(Boolean).join(' | ') || 'New product initial stock';
+
+    setProducts((p) => [...p, newProduct]);
+    setLots((p) => [...p, newLot]);
+    setStockMovements((p) => [...p, {
+      id: generateId(),
+      lotId,
+      productId,
+      branchId: stock.branchId,
+      type: 'purchase_received',
+      quantity: stock.quantity,
+      dateTime: nowPHT(),
+      createdBy: currentUser.id,
+      notes: movementNotes,
+    }]);
+    addToast(`Added ${newProduct.sku} and received Lot ${stock.lotNumber}`, 'success');
+    return newProduct;
+  };
+
   const getProductById = (id: string) => products.find((p) => p.id === id);
   const getLotsByProduct = (productId: string, branchId?: string) => lots.filter((l) => l.productId === productId && (!branchId || l.branchId === branchId));
   const getCategoryById = (id: string) => categories.find((c) => c.id === id);
@@ -238,7 +285,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     currentUser, selectedBranchId, toasts, isOnline, offlineQueueCount, lastSyncedAt,
     setSelectedBranch, addToast, removeToast, toggleOnline, createSale,
     markItemReleased, markAllReleased, cancelSaleItem, markSalePrepared,
-    createTransfer, updateTransferStatus, adjustStock, receiveStock,
+    createTransfer, updateTransferStatus, adjustStock, receiveStock, createProductWithStock,
     getProductById, getLotsByProduct, getCategoryById, getBranchById, getUserById,
     getSoldNotReleasedItems, getLowStockLots, getExpiringLots, getTodaysSales, getDailySalesTotal,
     getFEFOLots, getMunozBranchId, getPagataanBranchId,
